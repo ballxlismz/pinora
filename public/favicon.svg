@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="pinoraBg" x1="8" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8B5CF6" />
+      <stop offset="55%" stop-color="#7C3AED" />
+      <stop offset="100%" stop-color="#6D28D9" />
+    </linearGradient>
+    <linearGradient id="pinoraShine" x1="12" y1="8" x2="40" y2="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="url(#pinoraBg)" />
+  <rect x="2" y="2" width="60" height="60" rx="16" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2" />
+  <path d="M10 22C10 14 16 10 24 10H40C28 16 18 26 10 38V22Z" fill="url(#pinoraShine)" />
+  <path
+    d="M32 16C24.268 16 18 22.044 18 29.5C18 35.14 21.6 39.96 26.72 41.96L30.78 48.2C31.34 49.06 32.66 49.06 33.22 48.2L37.28 41.96C42.4 39.96 46 35.14 46 29.5C46 22.044 39.732 16 32 16Z"
+    fill="#FFFFFF"
+    fill-opacity="0.96"
+  />
+  <circle cx="32" cy="29.5" r="5.5" fill="#7C3AED" />
+  <circle cx="30" cy="27.5" r="1.6" fill="#EDE9FE" />
+</svg>
