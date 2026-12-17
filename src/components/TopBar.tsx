@@ -1,4 +1,4 @@
-import { Check, Menu, Moon, Plus, Search, Sun, X } from 'lucide-react'
+import { BookOpen, Check, Cloud, Menu, Moon, Plus, Search, Sparkles, Sun, X } from 'lucide-react'
 import { useState, type RefObject } from 'react'
 import { PinoraLogo } from './PinoraLogo'
 
@@ -7,6 +7,10 @@ interface TopBarProps {
   searchInputRef: RefObject<HTMLInputElement | null>
   isDark: boolean
   onToggleTheme: () => void
+  isPaper: boolean
+  onToggleAesthetic: () => void
+  isCloudSynced: boolean
+  onOpenSyncSettings: () => void
   onSearchChange: (value: string) => void
   onOpenPalette: () => void
   onOpenMobileMenu: () => void
@@ -18,6 +22,10 @@ export function TopBar({
   searchInputRef,
   isDark,
   onToggleTheme,
+  isPaper,
+  onToggleAesthetic,
+  isCloudSynced,
+  onOpenSyncSettings,
   onSearchChange,
   onOpenPalette,
   onOpenMobileMenu,
@@ -87,12 +95,38 @@ export function TopBar({
           </div>
         </div>
 
-        {/* Right: Saved status + Theme toggle + Quick Save button */}
+        {/* Right: Saved status + Cloud Sync + Aesthetic + Theme toggle + Quick Save button */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <span className="hidden md:inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11.5px] font-medium text-ink-muted">
             <Check className="h-3.5 w-3.5 text-emerald-500 stroke-[2.5]" />
             <span>บันทึกแล้ว</span>
           </span>
+
+          <button
+            id="cloud-sync-btn"
+            type="button"
+            onClick={onOpenSyncSettings}
+            aria-label="ตั้งค่าซิงก์ข้อมูล Supabase"
+            title={isCloudSynced ? 'เชื่อมต่อ Supabase แล้ว' : 'เชื่อมต่อ Supabase เพื่อซิงก์ข้ามเครื่อง'}
+            className="btn-glass relative inline-flex h-9 w-9 items-center justify-center rounded-xl text-ink-secondary cursor-pointer"
+          >
+            <Cloud className="h-4 w-4" />
+            {isCloudSynced && (
+              <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-surface" />
+            )}
+          </button>
+
+          <button
+            id="aesthetic-toggle-btn"
+            type="button"
+            onClick={onToggleAesthetic}
+            aria-label={isPaper ? 'สลับเป็นธีม Luminous Glass' : 'สลับเป็นธีม Warm Paper'}
+            title={isPaper ? 'ธีม: Warm Paper (คลิกเพื่อเปลี่ยนเป็น Glass)' : 'ธีม: Luminous Glass (คลิกเพื่อเปลี่ยนเป็น Warm Paper)'}
+            aria-pressed={isPaper}
+            className="btn-glass inline-flex h-9 w-9 items-center justify-center rounded-xl text-ink-secondary cursor-pointer"
+          >
+            {isPaper ? <BookOpen className="h-4 w-4 text-brand-ink" /> : <Sparkles className="h-4 w-4" />}
+          </button>
 
           <button
             id="theme-toggle-btn"

@@ -1,0 +1,19 @@
+{
+  "name": "Pinora — Save it. Keep it. Find it.",
+  "short_name": "Pinora",
+  "description": "Personal Visual Bookmark & Second Brain สำหรับเก็บลิงก์ รูปภาพ วิดีโอ ไฟล์ โน้ต และเช็กลิสต์สำคัญ",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF6F0",
+  "theme_color": "#7C3AED",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

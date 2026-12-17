@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 
 export type ThemeMode = 'light' | 'dark'
+export type AestheticMode = 'glass' | 'paper'
 
 const THEME_STORAGE_KEY = 'pinora.theme'
+const AESTHETIC_STORAGE_KEY = 'pinora.aesthetic'
 
 function readInitialTheme(): ThemeMode {
   if (typeof document !== 'undefined' && document.documentElement.classList.contains('dark')) {
@@ -18,26 +20,58 @@ function readInitialTheme(): ThemeMode {
   }
 }
 
+function readInitialAesthetic(): AestheticMode {
+  if (typeof document !== 'undefined' && document.documentElement.dataset.aesthetic === 'paper') {
+    return 'paper'
+  }
+  if (typeof window === 'undefined') return 'glass'
+  try {
+    return window.localStorage.getItem(AESTHETIC_STORAGE_KEY) === 'paper' ? 'paper' : 'glass'
+  } catch {
+    return 'glass'
+  }
+}
+
 export function useTheme() {
   const [theme, setTheme] = useState<ThemeMode>(readInitialTheme)
+  const [aesthetic, setAesthetic] = useState<AestheticMode>(readInitialAesthetic)
 
   useEffect(() => {
     const root = document.documentElement
     root.classList.toggle('dark', theme === 'dark')
+    root.dataset.aesthetic = aesthetic
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, theme)
+      window.localStorage.setItem(AESTHETIC_STORAGE_KEY, aesthetic)
     } catch {
       // Ignore storage quota/privacy restrictions
     }
     const meta = document.querySelector('meta[name="theme-color"]')
     if (meta) {
-      meta.setAttribute('content', theme === 'dark' ? '#0e0b16' : '#7C3AED')
+      if (aesthetic === 'paper') {
+        meta.setAttribute('content', theme === 'dark' ? '#1C1917' : '#D97757')
+      } else {
+        meta.setAttribute('content', theme === 'dark' ? '#0e0b16' : '#7C3AED')
+      }
     }
-  }, [theme])
+  }, [theme, aesthetic])
 
   const toggleTheme = useCallback(() => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
   }, [])
 
-  return { theme, isDark: theme === 'dark', setTheme, toggleTheme }
+  const toggleAesthetic = useCallback(() => {
+    setAesthetic((prev) => (prev === 'paper' ? 'glass' : 'paper'))
+  }, [])
+
+  return {
+    theme,
+    isDark: theme === 'dark',
+    setTheme,
+    toggleTheme,
+    aesthetic,
+    isPaper: aesthetic === 'paper',
+    setAesthetic,
+    toggleAesthetic,
+  }
 }

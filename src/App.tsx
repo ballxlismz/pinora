@@ -18,9 +18,16 @@ import { ImageLightbox, type LightboxSlide } from './components/ImageLightbox'
 import { ItemCard } from './components/ItemCard'
 import { SearchPalette } from './components/SearchPalette'
 import { Sidebar } from './components/Sidebar'
+import { SyncSettingsModal } from './components/SyncSettingsModal'
 import { TasksFocusView } from './components/TasksFocusView'
 import { ToastStack } from './components/ToastStack'
 import { TopBar } from './components/TopBar'
+import {
+  loadSupabaseConfig,
+  pullWorkspaceFromSupabase,
+  pushWorkspaceToSupabase,
+  type SupabaseConfig,
+} from './services/storage/supabaseRepo'
 import { UniversalSaveCard } from './components/UniversalSaveCard'
 import { UniversalSaveModal } from './components/UniversalSaveModal'
 import { resolveAssetUrl } from './data/assets'
@@ -77,8 +84,10 @@ function isEditableElement(target: EventTarget | null): boolean {
 
 export function App() {
   const store = usePinoraStore()
-  const { isDark, toggleTheme } = useTheme()
+  const { isDark, toggleTheme, isPaper, toggleAesthetic } = useTheme()
   const { workspace, addItem, updateItem, pushToast } = store
+  const [syncModalOpen, setSyncModalOpen] = useState(false)
+  const [isCloudSynced, setIsCloudSynced] = useState(() => Boolean(loadSupabaseConfig()))
   const boardColumns = useColumnCount(3)
   const itemColumns = useColumnCount(4)
 
@@ -591,6 +600,10 @@ export function App() {
           searchInputRef={searchInputRef}
           isDark={isDark}
           onToggleTheme={toggleTheme}
+          isPaper={isPaper}
+          onToggleAesthetic={toggleAesthetic}
+          isCloudSynced={isCloudSynced}
+          onOpenSyncSettings={() => setSyncModalOpen(true)}
           onSearchChange={setSearchQuery}
           onOpenPalette={() => {
             setPaletteQuery('')
@@ -1093,6 +1106,56 @@ export function App() {
         index={lightbox.index}
         onIndexChange={(nextIndex) => setLightbox((prev) => ({ ...prev, index: nextIndex }))}
         onClose={() => setLightbox({ slides: [], index: -1 })}
+      />
+
+      {/* Mobile Quick Capture Floating Action Button */}
+      <button
+        id="mobile-quick-capture-fab"
+        type="button"
+        onClick={() =>
+          setSaveModal({
+            open: true,
+            type: activeFilter === 'all' ? undefined : activeFilter,
+          })
+        }
+        aria-label="เพิ่มการ์ดหรือโน้ตด่วน"
+        className="btn-brand fixed bottom-5 right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full text-white shadow-xl sm:hidden cursor-pointer"
+      >
+        <Plus className="h-6 w-6" />
+      </button>
+
+      <SyncSettingsModal
+        isOpen={syncModalOpen}
+        onClose={() => setSyncModalOpen(false)}
+        onTestAndSave={async (cfg: SupabaseConfig) => {
+          await pushWorkspaceToSupabase(cfg, workspace)
+          setIsCloudSynced(true)
+          pushToast({ title: 'เชื่อมต่อและอัปโหลดขึ้น Supabase สำเร็จ' })
+        }}
+        onPullFromCloud={async () => {
+          const cfg = loadSupabaseConfig()
+          if (!cfg) return
+          const remote = await pullWorkspaceFromSupabase(cfg)
+          if (!remote) {
+            pushToast({ title: 'ยังไม่พบข้อมูลใน Workspace นี้บน Cloud' })
+            return
+          }
+          const file = new File([JSON.stringify(remote)], 'supabase-sync.json', {
+            type: 'application/json',
+          })
+          await store.importWorkspaceJson(file)
+          pushToast({ title: 'ดึงข้อมูลจาก Supabase สำเร็จ' })
+        }}
+        onPushToCloud={async () => {
+          const cfg = loadSupabaseConfig()
+          if (!cfg) return
+          await pushWorkspaceToSupabase(cfg, workspace)
+          pushToast({ title: 'อัปโหลดข้อมูลขึ้น Supabase สำเร็จ' })
+        }}
+        onDisconnect={() => {
+          setIsCloudSynced(false)
+          pushToast({ title: 'ยกเลิกการเชื่อมต่อ Supabase แล้ว' })
+        }}
       />
 
       <ToastStack toasts={store.toasts} onDismiss={store.dismissToast} />

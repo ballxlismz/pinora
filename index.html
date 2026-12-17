@@ -9,24 +9,34 @@
       content="Pinora คือพื้นที่ Personal Visual Bookmark และ Second Brain สำหรับเก็บลิงก์ รูปภาพ วิดีโอ ไฟล์ โน้ต และเช็กลิสต์สำคัญให้เป็นระเบียบ หาเจอได้ในพริบตา"
     />
     <meta name="theme-color" content="#7C3AED" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Pinora" />
+    <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <script>
       ;(function () {
         try {
           var saved = localStorage.getItem('pinora.theme')
+          var aesthetic = localStorage.getItem('pinora.aesthetic') === 'paper' ? 'paper' : 'glass'
+          document.documentElement.dataset.aesthetic = aesthetic
           var isDark =
             saved === 'dark' ||
             (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
           if (isDark) {
             document.documentElement.classList.add('dark')
             var meta = document.querySelector('meta[name="theme-color"]')
-            if (meta) meta.setAttribute('content', '#0e0b16')
+            if (meta) meta.setAttribute('content', aesthetic === 'paper' ? '#1C1917' : '#0e0b16')
+          } else if (aesthetic === 'paper') {
+            var metaLight = document.querySelector('meta[name="theme-color"]')
+            if (metaLight) metaLight.setAttribute('content', '#D97757')
           }
         } catch (e) {}
       })()
